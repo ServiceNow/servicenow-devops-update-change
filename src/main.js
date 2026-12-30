@@ -122,23 +122,10 @@ const main = async () => {
                     displayErrorMsg('No response from ServiceNow. Please check ServiceNow logs for more details.');
                 } else {
                     status = "FAILURE";
-                    if (err.message.includes('ECONNREFUSED') || err.message.includes('ENOTFOUND')) {
-                        displayErrorMsg('Invalid ServiceNow Instance URL. Please correct the URL and try again.');
-                    }
-
-                    if (err.message.includes('401')) {
+                    const responseStatus = err.response.status;
+                    if (responseStatus === 401) {
                         displayErrorMsg('Invalid Credentials. Please correct the credentials and try again.');
-                    }
-
-                    if (err.message.includes('405')) {
-                        displayErrorMsg('Response Code from ServiceNow is 405. Please check ServiceNow logs for more details.');
-                    }
-
-                    if (err.response.status == 500) {
-                        displayErrorMsg('Response Code from ServiceNow is 500. Please check ServiceNow logs for more details.')
-                    }
-
-                    if (err.response.status == 400) {
+                    } else if (responseStatus === 400) {
                         let errMsg = 'ServiceNow DevOps Update Change is not Succesful.';
                         let errMsgSuffix = ' Please provide valid inputs.';
                         let responseData = err.response.data;
@@ -151,7 +138,8 @@ const main = async () => {
                             }
                         }
                         displayErrorMsg(errMsg);
-
+                    } else {
+                        displayErrorMsg('Response Code from ServiceNow is ' + responseStatus + '. Please check ServiceNow logs for more details.');
                     }
                 }
             }
